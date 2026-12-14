@@ -40,7 +40,12 @@ resource "random_password" "db_password" {
   special = true
 }
 
-# --- VPC (Standard Secure with NAT) ---
+# --- VPC (no NAT gateway) ---
+# The NAT gateway was removed 2026-12 to save about $36/month. In the 14 days
+# before removal it carried zero bytes: the dev server sits in a public subnet
+# and the database needs no outbound internet. If anything is ever placed in
+# the private subnets and needs the internet, give it a public subnet or turn
+# this back on.
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 5.0"
@@ -53,8 +58,7 @@ module "vpc" {
   private_subnets = ["10.1.1.0/24", "10.1.2.0/24"]
   database_subnets = ["10.1.201.0/24", "10.1.202.0/24"]
 
-  enable_nat_gateway = true
-  single_nat_gateway = true # Cost saving: Only 1 NAT for Dev
+  enable_nat_gateway = false
   enable_vpn_gateway = false
 
   create_database_subnet_group = true
@@ -269,29 +273,8 @@ resource "aws_db_instance" "postgres" {
   }
 }
 
-# --- ElastiCache Redis (Free Tier) ---
-resource "aws_elasticache_cluster" "redis" {
-  cluster_id           = "eqaya-dev-redis"
-  engine               = "redis"
-  node_type            = "cache.t3.micro"
-  num_cache_nodes      = 1
-  port                 = 6379
-  subnet_group_name    = aws_elasticache_subnet_group.dev_redis_subnet.name
-  security_group_ids   = [aws_security_group.dev_sg.id]
-
-  tags = {
-    Environment = "development"
-  }
-}
-
-resource "aws_elasticache_subnet_group" "dev_redis_subnet" {
-  name       = "eqaya-dev-redis-subnet"
-  subnet_ids = module.vpc.private_subnets
-
-  tags = {
-    Environment = "development"
-  }
-}
+# ElastiCache Redis was removed 2026-12 (about $12/month). The app has no
+# Redis client code; the node held zero keys and took zero new connections.
 
 # --- IAM Role for ECS Task Execution ---
 resource "aws_iam_role" "ecs_task_execution_role" {
@@ -443,6 +426,9 @@ resource "aws_ecs_service" "dev_backend" {
   task_definition = aws_ecs_task_definition.dev_backend.arn
   desired_count   = 0 # Set to 0 to disable, or 1 to enable
 
+  # Dev has no NAT gateway, so a task in these private subnets cannot pull its
+  # image. Before setting desired_count above 0, move this to
+  # module.vpc.public_subnets with assign_public_ip = true.
   network_configuration {
     subnets          = module.vpc.private_subnets
     security_groups  = [aws_security_group.dev_sg.id]

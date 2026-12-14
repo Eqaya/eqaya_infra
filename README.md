@@ -9,7 +9,6 @@ Terraform infrastructure for Eqaya development and production environments with 
 - **EC2**: t2.large instance with Elastic IP and Docker (nginx reverse proxy included)
 - **Route53**: DNS for eqaya-dev.com pointing to EC2
 - **RDS PostgreSQL**: db.t4g.medium (4GB RAM, Graviton processor)
-- **ElastiCache Redis**: cache.t3.micro for caching
 - **ECR**: Docker image repository
 - **Secrets Manager**: Secure credential storage for database
 - **CloudWatch Logs**: Application logging
