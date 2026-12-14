@@ -287,8 +287,7 @@ ssh -i eqaya-dev-key.pem -L 6379:<redis-endpoint>:6379 ec2-user@<elastic-ip>
 
 - **EC2 t2.large**: ~$67/month
 - **RDS db.t4g.medium**: ~$42/month
-- **ElastiCache t3.micro**: ~$12/month
-- **NAT Gateway**: ~$32/month
+- **ElastiCache and NAT Gateway**: removed 2026-12 (were ~$48/month)
 - **Elastic IP**: Free (when attached)
 - **ECS Fargate**: $0 (disabled by default)
 - **Data Transfer**: ~$5-10/month
