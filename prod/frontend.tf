@@ -101,7 +101,7 @@ resource "aws_cloudfront_response_headers_policy" "frontend_security" {
         "script-src 'self' https://accounts.google.com https://maps.googleapis.com https://places.googleapis.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "img-src 'self' data: blob: https://*.amazonaws.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com",
+        "img-src 'self' data: blob: https://api.eqaya.com https://*.amazonaws.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com",
         "connect-src 'self' https://api.eqaya.com wss: https://*.google-analytics.com https://*.googleapis.com https://accounts.google.com https://www.googletagmanager.com",
         "frame-src https://www.google.com https://accounts.google.com",
         "worker-src 'self' blob:",
