@@ -541,13 +541,15 @@ resource "aws_wafv2_web_acl" "api" {
         # false-positives as XSS/bad-input in the request body and is 403'd at
         # the ALB before the app sees it. Auth + multer validate these uploads.
         # Exempted narrowly: /api/uploads/*, chat attachments
-        # (/api/conversations/:id/messages) and quote-request files
-        # (/api/quote-requests/:id/files) — not the whole API prefix.
+        # (/api/conversations/:id/messages), quote-request files
+        # (/api/quote-requests/:id/files) and site assessment uploads
+        # (/api/site-assessments/:id/report-file and .../items/:itemId/photos)
+        # — not the whole API prefix.
         scope_down_statement {
           not_statement {
             statement {
               regex_match_statement {
-                regex_string = "^/api/(uploads/|conversations/[0-9]+/messages$|quote-requests/[A-Za-z0-9_-]+/files$)"
+                regex_string = "^/api/(uploads/|conversations/[0-9]+/messages$|quote-requests/[A-Za-z0-9_-]+/files$|site-assessments/[A-Za-z0-9-]+/(report-file|items/[A-Za-z0-9-]+/photos)$)"
                 field_to_match {
                   uri_path {}
                 }
